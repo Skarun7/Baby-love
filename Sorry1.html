@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Sorry 💌 - Mark 21</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet"> 
+<style>
+  body { margin:0; height:100vh; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(160deg,#fde2e4,#fad2e1); overflow:hidden; font-family:'Poppins',sans-serif; }
+  .envelope-container { position:relative; width:280px; height:180px; perspective:1000px; cursor:pointer; opacity:0;
+    transform:rotate(-60deg) scale(0.2); animation:flipIn 1.5s ease forwards; }
+  @keyframes flipIn { 0% { opacity:0; transform:rotate(-60deg) scale(0.2) translate(-200px,-200px); }
+    60% { opacity:1; transform:rotate(15deg) scale(1.1) translate(20px,10px); } 
+    100% { opacity:1; transform:rotate(0deg) scale(1) translate(0,0); } }
+  .envelope { position:relative; width:100%; height:100%; background:#ff8fab; border-radius:6px; box-shadow:0 10px 25px rgba(0,0,0,.2); overflow:hidden; }
+  .flap { position:absolute; top:0; left:0; width:100%; height:100%; background:#ff4d6d;
+    clip-path:polygon(0 0, 100% 0, 50% 50%); transform-origin:top; transition:transform 1s ease-in-out; }
+  .letter { position:absolute; top:20%; left:10%; width:80%; height:60%; background:#fff;
+    border-radius:6px; box-shadow:0 3px 6px rgba(0,0,0,.15);
+    display:flex; align-items:center; justify-content:center; font-size:18px; color:#ff4d6d; font-weight:600; }
+  .label { position:absolute; bottom:10px; width:100%; text-align:center; color:#fff; font-size:16px; font-weight:500; }
+  .open .flap { transform:rotateX(180deg); }
+  .hide { animation:fadeOut 1s forwards; }
+  @keyframes fadeOut { to{ opacity:0; transform:scale(.8); } }
+  .page { position:fixed; inset:0; display:none; }
+  .page.show { display:block; animation:fadeIn 1s ease forwards; }
+  @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+  .hearts{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .heart{ position:absolute; bottom:-10vh; animation:floatUp linear forwards; opacity:0; user-select:none; }
+  @keyframes floatUp{ 0%{ transform:translateY(0) scale(1) rotate(0); opacity:0 } 10%{ opacity:.85 } 100%{ transform:translateY(-120vh) scale(1.25) rotate(360deg); opacity:0 } }
+  main.card{ position:relative; z-index:1; max-width:720px;
+    margin:10vh auto 8vh; padding:32px 26px 24px;
+    background:linear-gradient(180deg,#ffffffbd,#ffffff9f);
+    border-radius:20px; backdrop-filter: blur(8px);
+    box-shadow:0 20px 60px #ff669d33; text-align:center; }
+  h1{ margin:6px 0 10px; font-family:"Dancing Script", cursive; font-size: clamp(36px, 7vw, 64px); color:#ff4d6d; }
+  .note{ font-size:clamp(16px, 2.7vw, 20px); line-height:1.6; margin:6px 0 16px; }
+  .buttons{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:20px 0 8px; }
+  button{ border:none; padding:12px 18px; border-radius:999px; cursor:pointer; font-weight:600; }
+  #yesForgive, #yesLove, #okNext, #checkOption, #loveAmountBtn { background:#ff4d6d; color:white; box-shadow:0 10px 20px #ff4d6d44; }
+  #noForgive, #noLove { background:#ffffffee; color:#ff4d6d; border:1px solid #ff89a6; }
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:.4s; }
+  .modal-overlay.show { opacity:1; pointer-events:auto; }
+  .modal { background:#fff; padding:28px 22px; border-radius:16px; max-width:420px; text-align:center; box-shadow:0 15px 40px rgba(0,0,0,.25); animation:pop .45s ease; }
+  @keyframes pop { 0%{ transform:scale(.7); opacity:0 } 100%{ transform:scale(1); opacity:1 } }
+  .modal h2{ font-family:"Dancing Script",cursive; color:#ff4d6d; font-size:32px; margin:0 0 10px; }
+  .modal p{ margin:0 0 18px; font-size:16px; }
+  .modal button{ background:#ff4d6d; color:#fff; padding:10px 18px; border:none; border-radius:999px; font-weight:600; cursor:pointer; }
+  .forgive-overlay { position:fixed; inset:0; background:rgba(255,255,255,0.8); display:flex; align-items:center; justify-content:center; font-size:80px; z-index:1000; animation:fadeInOut 5s forwards; }
+  .forgive-overlay span { animation:bounce 1s infinite; }
+  @keyframes bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-20px); } }
+  @keyframes fadeInOut { 0%{ opacity:0; } 10%,90%{ opacity:1; } 100%{ opacity:0; } }
+  @keyframes loadBar { 0% { width: 0%; } 100% { width: 100%; } }
+  .highlight { animation: pulse 1s infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.2); } }
+</style>
+</head>
+<body>
+
+<!-- Envelope -->
+<div class="envelope-container" id="envelope">
+  <div class="envelope">
+    <div class="flap"></div>
+    <div class="letter">💖 Open me 💖</div>
+    <div class="label">Made with Love</div>
+  </div>
+</div>
+
+<!-- Page 1: Sorry -->
+<div class="page" id="page1">
+  <div class="hearts"></div>
+  <main class="card">
+    <h1>I’m Sorry, Babby love! 💗</h1>
+    <p class="note">I messed up — and I’m truly sorry. You mean the world to me. I miss you sooooo muchh 😭 Please forgive me no?? 💞</p>
+    <div class="buttons">
+      <button id="yesForgive">Yes, you are forgiven</button>
+      <button id="noForgive">No, you are not</button>
+    </div>
+  </main>
+</div>
+
+<!-- Thank You Page -->
+<div class="page" id="pageThankYou">
+  <div class="hearts"></div>
+  <main class="card">
+    <h1>Yayyy thank you for forgiving me babee! I love you so much 💖</h1>
+    <p class="note">Can I ask you something babee? 🌸💞</p>
+    <div class="buttons">
+      <button id="okNext">Ask</button>
+    </div>
+  </main>
+</div>
+
+<!-- Love Question Page -->
+<div class="page" id="page2">
+  <div class="hearts"></div>
+  <main class="card">
+    <h1>Babe, you love me no? 💕</h1>
+    <div class="buttons" id="loveButtonsContainer">
+      <button id="yesLove">I love you 💕</button>
+      <button id="noLove">No, I prefer silence 😶</button>
+    </div>
+  </main>
+</div>
+
+<!-- Revealed Option Page -->
+<div class="page" id="pageRevealed">
+  <div class="hearts"></div>
+  <main class="card">
+    <h1>Babe... 💖</h1>
+    <p class="note">this is the option that I found in your heart... 🌸💞</p>
+    <div class="buttons" id="revealedButtonsContainer">
+      <!-- yesLove button moved here dynamically -->
+    </div>
+  </main>
+</div>
+
+<!-- Final Love Page (after correct password) -->
+<div class="page" id="pageFinal">
+  <div class="hearts"></div>
+  <main class="card">
+    <h1>Babby love... 💖</h1>
+    <p class="note">The love is so much!😍 Even the system algorithms cannot calculate how much! 😵😵 Do not keep all that love to yourself, please show that to me no?? 😭😭😭</p>
+    <button id="whatsappBtn" style="background:#25D366; color:white; padding:12px 20px; font-size:18px; border:none; border-radius:999px; cursor:pointer; font-weight:600; margin-top:20px;">
+      Click Here...
+    </button>
+  </main>
+</div>
+
+<script>
+// WhatsApp button
+document.getElementById('whatsappBtn').addEventListener('click', () => {
+    // Your number in international format without +
+    const phoneNumber = '918867485993';
+    const url = `https://wa.me/${phoneNumber}`;
+    window.open(url, '_blank');
+});
+</script>
+ 	
+
+<!-- Hacker Page -->
+<div id="hackerPage" style="display:none;position:fixed;inset:0;background:black;z-index:1000;">
+  <canvas id="matrixCanvas"></canvas>
+  <div id="systemMsg" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:monospace;color:#0F0;font-size:48px;font-weight:bold;border:2px solid #0F0;padding:20px 40px;letter-spacing:2px;text-align:center;opacity:0;transition:opacity 1s;">SYSTEM FAILURE</div>
+  <div id="stageText" style="position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-family:monospace;color:#0F0;font-size:32px;font-weight:bold;text-align:center;opacity:0;"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2 id="modalTitle">💖</h2>
+    <p id="modalMsg"></p>
+    <button id="modalBtn" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+const envelope = document.getElementById('envelope');
+const page1 = document.getElementById('page1');
+const pageThankYou = document.getElementById('pageThankYou');
+const page2 = document.getElementById('page2');
+const pageRevealed = document.getElementById('pageRevealed');
+const pageFinal = document.getElementById('pageFinal');
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalMsg = document.getElementById('modalMsg');
+const modalBtn = document.getElementById('modalBtn');
+const yesForgive = document.getElementById('yesForgive');
+const noForgive = document.getElementById('noForgive');
+const yesLove = document.getElementById('yesLove');
+const noLove = document.getElementById('noLove');
+const okNext = document.getElementById('okNext');
+
+const hackerPage = document.getElementById('hackerPage');
+const matrixCanvas = document.getElementById('matrixCanvas');
+const systemMsg = document.getElementById('systemMsg');
+const stageText = document.getElementById('stageText');
+
+// Envelope click
+envelope.addEventListener('click', ()=> {
+  envelope.classList.add('open');
+  setTimeout(()=> envelope.classList.add('hide'), 1000);
+  setTimeout(()=> { envelope.style.display='none'; page1.classList.add('show'); }, 2000);
+});
+
+// Floating hearts
+document.querySelectorAll('.hearts').forEach(hc=> setInterval(()=>{
+  const span=document.createElement('span'); span.className='heart'; span.textContent='❤';
+  span.style.left=Math.random()*100+'vw';
+  span.style.fontSize=(12+Math.random()*24)+'px';
+  span.style.animationDuration=(6+Math.random()*6)+'s';
+  span.style.color=Math.random()<.5?'#ff4d6d':'#ff8fab';
+  hc.appendChild(span);
+  setTimeout(()=>span.remove(),13000);
+},450));
+
+// Forgive button
+yesForgive.addEventListener('click', ()=> {
+  const overlay=document.createElement('div');
+  overlay.className="forgive-overlay";
+  overlay.innerHTML="<span>😭🥹😭</span>";
+  document.body.appendChild(overlay);
+  setTimeout(()=> { overlay.remove(); page1.classList.remove('show'); pageThankYou.classList.add('show'); },5000);
+});
+
+// Thank You page
+okNext.addEventListener('click', ()=> { pageThankYou.classList.remove('show'); page2.classList.add('show'); });
+
+// No forgive button logic
+let noClickCount=0;
+noForgive.addEventListener('click', ()=> {
+  noClickCount++;
+  if(noClickCount===1) showModal("🥺 Please babby...", "Do not keep clicking on the same option and see what happens, please select the correct option.");
+  else if(noClickCount===2) showModal("🥹 Babby...", "I’m begging you...");
+  else if(noClickCount===3) showModal("☹️ Okay", "You can select any option you want now.");
+  else { 
+    closeModal(); 
+    explodeButtonWithHearts(noForgive); 
+}
+
+});
+
+function explodeButtonWithHearts(button){
+    const rect = button.getBoundingClientRect();
+    const parent = document.body;
+    const heartsCount = 20;
+
+    for(let i=0; i<heartsCount; i++){
+        const heart = document.createElement('span');
+        heart.textContent = '❤';
+        heart.style.position = 'fixed';
+        heart.style.left = rect.left + rect.width/2 + 'px';
+        heart.style.top = rect.top + rect.height/2 + 'px';
+        heart.style.fontSize = (10 + Math.random()*20)+'px';
+        heart.style.color = Math.random()<0.5 ? '#ff4d6d' : '#ff8fab';
+        heart.style.opacity = 1;
+        heart.style.pointerEvents = 'none';
+        heart.style.transition = 'transform 1s ease-out, opacity 1s ease-out';
+        parent.appendChild(heart);
+
+        const xMove = (Math.random()-0.5)*200;
+        const yMove = (Math.random()-0.5)*200 - 100;
+
+        setTimeout(()=>{
+            heart.style.transform = `translate(${xMove}px, ${yMove}px) scale(0.5)`;
+            heart.style.opacity = 0;
+        }, 10);
+
+        setTimeout(()=> heart.remove(), 1100);
+    }
+
+    button.style.transition = 'opacity 0.5s, transform 0.5s';
+    button.style.opacity = 0;
+    button.style.transform = 'scale(0)';
+    setTimeout(()=> button.remove(), 500);
+}
+
+
+// Love page logic
+let noLoveClickCount=0;
+noLove.addEventListener('click', ()=> {
+  noLoveClickCount++;
+  if(noLoveClickCount===1) showModal("😢 Oh babee...", "Are you really sure you don't want to say it?");
+  else if(noLoveClickCount===2) showModal("💖 Babe...", "Select the option from your heart..");
+  else showModalWithLoading();
+});
+
+function showModalWithLoading(){
+  showModal("💭 Let me see...", "Ummm okay, let me analyse the option in your heart");
+  modalMsg.innerHTML += `<div id="loading" style="margin-top:12px;height:8px;width:100%;background:#ffdde1;border-radius:4px;overflow:hidden;">
+      <div style="width:0%;height:100%;background:#ff4d6d;animation:loadBar 5s linear forwards;"></div>
+    </div>`;
+  modalBtn.disabled=true;
+  modalBtn.textContent="Wait...";
+  setTimeout(()=>{
+    modalBtn.disabled=false;
+    modalBtn.textContent="Check Option";
+    modalBtn.onclick=showRevealedOption;
+  },5000);
+}
+
+function showRevealedOption(){
+  closeModal();
+  page2.classList.remove('show');
+  pageRevealed.classList.add('show');
+  document.getElementById('revealedButtonsContainer').appendChild(yesLove);
+  yesLove.classList.add('highlight');
+}
+
+// yesLove click behavior
+function handleYesLoveClick(){
+  showModal("💖", "I love you more babby love! I have been wanting to hear that from you for a long time now. Do you want to know how much we love each other? 🌸");
+  modalBtn.textContent="Yes";
+  modalBtn.onclick = ()=>{
+    closeModal();
+    pageRevealed.classList.remove('show');
+    startHackerTransition();
+  };
+}
+
+yesLove.addEventListener('click', ()=> {
+  if(!pageRevealed.classList.contains('show')){
+    showRevealedOption();
+  }
+  handleYesLoveClick();
+});
+
+// Modal functions
+function showModal(title,msg){ 
+  modalTitle.textContent=title; 
+  modalMsg.textContent=msg; 
+  modal.classList.add('show'); 
+  modalBtn.textContent="Close"; 
+  modalBtn.disabled=false; 
+  modalBtn.onclick=closeModal; 
+}
+function closeModal(){ modal.classList.remove('show'); }
+
+// Hacker transition
+function startHackerTransition(){
+  hackerPage.style.display='block';
+  hackerPage.style.opacity=0;
+  setTimeout(()=> hackerPage.style.opacity=1, 50);
+
+  // Vibrate on mobile when system failure opens
+  if (navigator.vibrate) {
+      navigator.vibrate([200, 100, 200]);
+  }
+
+  document.querySelectorAll('.page, .envelope-container').forEach(el=>{
+    el.style.transition='opacity 2s';
+    el.style.opacity=0;
+  });
+
+  setTimeout(()=> stagedAnimation(), 5000);
+}
+
+
+function stagedAnimation(){
+  const stages = [
+    {text:'Initializing...', duration:3000},
+    {text:'Analyzing...', duration:3000},
+    {text:'Calculating...', duration:10000}
+  ];
+  let i=0;
+  function nextStage(){
+    if(i>=stages.length){
+      showMatrix();
+      return;
+    }
+    stageText.style.opacity=1;
+    stageText.textContent=stages[i].text;
+    setTimeout(()=>{
+      stageText.style.opacity=0;
+      i++;
+      setTimeout(nextStage,500);
+    }, stages[i].duration);
+  }
+  nextStage();
+}
+
+function showMatrix(){
+  stageText.style.display='none';
+  systemMsg.style.opacity=1;
+  
+  const canvas = matrixCanvas;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789あいうえおカタカナ漢字';
+  const fontSize = 16;
+  const columns = canvas.width / fontSize;
+
+  const drops = [];
+  for (let x = 0; x < columns; x++) drops[x] = Math.random() * canvas.height;
+
+  function draw() {
+    ctx.fillStyle = 'rgba(0,0,0,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0F0';
+    ctx.font = fontSize + "px monospace";
+    for(let i=0;i<drops.length;i++){
+      const text = letters[Math.floor(Math.random()*letters.length)];
+      ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+      if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  setInterval(draw,35);
+
+  setTimeout(()=> showPasswordPopup(),10000);
+}
+
+function showPasswordPopup() {
+  const overlay = document.createElement('div');
+  overlay.id = 'passwordOverlay';
+  overlay.style.position = 'fixed';
+  overlay.style.top = '0';
+  overlay.style.left = '0';
+  overlay.style.width = '100%';
+  overlay.style.height = '100%';
+  overlay.style.background = 'rgba(0,0,0,0.85)';
+  overlay.style.display = 'flex';
+  overlay.style.alignItems = 'center';
+  overlay.style.justifyContent = 'center';
+  overlay.style.zIndex = '2000';
+
+  const modal = document.createElement('div');
+  modal.style.background = 'black';
+  modal.style.color = '#00FF00';
+  modal.style.fontFamily = 'monospace';
+  modal.style.padding = '30px 40px';
+  modal.style.border = '2px solid #00FF00';
+  modal.style.borderRadius = '10px';
+  modal.style.textAlign = 'center';
+  modal.style.minWidth = '340px';
+  modal.style.fontWeight = 'bold';
+
+  modal.innerHTML = `
+      <div style="margin-bottom:20px; font-size:18px;">[SYSTEM CRASH]: The systems cannot calculate such huge numbers, please enter love code for system reset:</div>
+      <input id="passwordInput" type="password" 
+             style="padding:10px; font-size:18px; width:220px; background:black; color:#00FF00; border:1px solid #00FF00; font-weight:bold; text-align:center;" />
+      <br/><br/>
+      <button id="passwordSubmit" 
+             style="padding:10px 20px; font-size:18px; background:#00FF00; color:black; border:none; cursor:pointer; font-weight:bold;">Submit</button>
+      <div style="margin-top:15px; color:#00FF00; font-weight:bold; font-size:14px;">Hint: iloveyousaikarun is the password</div>
+  `;
+
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+
+  const input = document.getElementById('passwordInput');
+  const submit = document.getElementById('passwordSubmit');
+  input.focus();
+
+  const correctPassword = "iloveyousaikarun";
+
+  submit.addEventListener('click', checkPassword);
+  input.addEventListener('keypress', function(e){
+      if(e.key === 'Enter') checkPassword();
+  });
+
+  function checkPassword(){
+      if(input.value === correctPassword){
+          overlay.remove();
+          hackerPage.style.display = 'none';
+          pageFinal.classList.add('show');
+      } else {
+          input.value = '';
+          input.focus();
+          modal.style.transform = 'translateX(-10px)';
+          setTimeout(()=> modal.style.transform = 'translateX(0px)', 100);
+      }
+  }
+}
+</script>
+
+</body>
+</html>
